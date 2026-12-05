@@ -75,3 +75,9 @@ variable "certificate_arn" {
   type        = string
   default     = null
 }
+
+variable "disable_execute_api_endpoint" {
+  description = "Deshabilita el endpoint por defecto execute-api (null = sin cambios)"
+  type        = bool
+  default     = null
+}

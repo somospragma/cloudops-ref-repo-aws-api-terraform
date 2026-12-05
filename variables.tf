@@ -83,3 +83,14 @@ EOF
     error_message = "access_log.destination_arn debe ser el ARN de un log group de CloudWatch Logs, sin el sufijo ':*' (arn:aws:logs:<region>:<cuenta>:log-group:<nombre>)."
   }
 }
+
+variable "disable_execute_api_endpoint" {
+  description = <<EOF
+Deshabilita el endpoint por defecto del API (https://{id}.execute-api.{region}.amazonaws.com) (opcional).
+- null (por defecto): no se envía el atributo; el módulo no cambia el valor que tenga el API.
+- true: el API solo se invoca por su dominio propio (custom domain). Sin un dominio propio mapeado al stage el API queda inaccesible.
+- false: mantiene habilitado el endpoint por defecto.
+EOF
+  type        = bool
+  default     = null
+}
