@@ -83,3 +83,42 @@ EOF
     error_message = "access_log.destination_arn debe ser el ARN de un log group de CloudWatch Logs, sin el sufijo ':*' (arn:aws:logs:<region>:<cuenta>:log-group:<nombre>)."
   }
 }
+
+variable "disable_execute_api_endpoint" {
+  description = <<EOF
+Deshabilita el endpoint por defecto del API (https://{id}.execute-api.{region}.amazonaws.com) (opcional).
+- null (por defecto): no se envía el atributo; el módulo no cambia el valor que tenga el API.
+- true: el API solo se invoca por su dominio propio (custom domain). Sin un dominio propio mapeado al stage el API queda inaccesible.
+- false: mantiene habilitado el endpoint por defecto.
+EOF
+  type        = bool
+  default     = null
+}
+
+variable "method_settings" {
+  description = <<EOF
+Ajustes de métodos del stage (opcional). Con {} (por defecto) no se crea ningún recurso.
+Clave: nombre libre del ajuste. Valor:
+- method_path: "*/*" (todos los métodos, por defecto) o "{recurso}/{MÉTODO}", por ejemplo "orders/GET".
+- metrics_enabled, logging_level (OFF, ERROR o INFO), data_trace_enabled.
+- throttling_rate_limit, throttling_burst_limit.
+Los atributos null no se envían, salvo throttling: si no se define, el provider envía -1 (sin límite a nivel de método).
+Aviso: con un ajuste para un método concreto, API Gateway podría no heredar los valores de "*/*" para ese método
+(no lo verificamos): repetí en él los atributos que quieras conservar.
+EOF
+  type = map(object({
+    method_path            = optional(string, "*/*")
+    metrics_enabled        = optional(bool)
+    logging_level          = optional(string)
+    data_trace_enabled     = optional(bool)
+    throttling_rate_limit  = optional(number)
+    throttling_burst_limit = optional(number)
+  }))
+  default  = {}
+  nullable = false
+
+  validation {
+    condition     = length(distinct([for v in values(var.method_settings) : v.method_path])) == length(var.method_settings)
+    error_message = "Cada entrada de method_settings debe tener un method_path distinto: dos ajustes sobre el mismo método se pisarían entre sí."
+  }
+}

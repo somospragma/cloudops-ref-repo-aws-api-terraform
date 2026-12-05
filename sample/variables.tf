@@ -75,3 +75,15 @@ variable "certificate_arn" {
   type        = string
   default     = null
 }
+
+variable "disable_execute_api_endpoint" {
+  description = "Deshabilita el endpoint por defecto execute-api (null = sin cambios)"
+  type        = bool
+  default     = null
+}
+
+variable "method_settings" {
+  description = "Ajustes de métodos del stage (logging, métricas, throttling). {} = sin recursos"
+  type        = any
+  default     = {}
+}
